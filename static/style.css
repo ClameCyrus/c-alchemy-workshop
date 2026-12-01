@@ -16,8 +16,6 @@
 @media(max-width:760px){.prw-native-menu button{padding:10px 12px}.prw-open-button{font-size:12px!important}}
 .prw-own-hidden{display:none!important}.prw-own-groups{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0;list-style:none}.prw-own-groups button{font:inherit;font-size:12px;color:var(--prw-text);background:var(--prw-surface);border:1px solid var(--prw-border);border-radius:5px;padding:4px 7px;cursor:pointer}
 
-/* Custom palette is confined to the workshop; native group headers always inherit Tavern tokens. */
-#prw-mount{--prw-surface:color-mix(in srgb,var(--prw-bg) 94%,var(--prw-text) 6%);--prw-inset:color-mix(in srgb,var(--prw-bg) 96%,var(--prw-text) 4%);--prw-hover:color-mix(in srgb,var(--prw-bg) 88%,var(--prw-accent) 12%);--prw-active:color-mix(in srgb,var(--prw-bg) 80%,var(--prw-accent) 20%);--prw-exact:color-mix(in srgb,var(--prw-text) 55%,#30a363 45%);--prw-partial:color-mix(in srgb,var(--prw-text) 60%,#c48a20 40%);--prw-similar:color-mix(in srgb,var(--prw-text) 55%,#4f82c9 45%)}
 .prw-native-group-header{display:flex!important;align-items:center;gap:8px;list-style:none;padding:6px 4px!important;margin:4px 0!important;border:0!important;border-bottom:1px solid var(--SmartThemeBorderColor,var(--prw-border))!important;border-radius:0!important;background:transparent!important;color:var(--SmartThemeBodyColor,var(--prw-text))!important;min-width:0;flex:none;width:100%;box-sizing:border-box}
 .prw-native-group-header button{font:inherit!important;margin:0!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:inherit!important;background:transparent!important;padding:3px 5px!important;cursor:pointer;line-height:1.35!important;min-width:0;height:auto;width:auto;max-width:100%}
 .prw-native-grouped .prw-group-member{padding-inline-start:12px!important;box-shadow:inset 2px 0 color-mix(in srgb,var(--SmartThemeBodyColor,currentColor) 18%,transparent)!important}
@@ -41,19 +39,6 @@ body>.prw-entry-drag-preview{z-index:2147483646;background:var(--SmartThemeBlurT
 #completion_prompt_manager_list .prw-enhanced-preset .prompt_manager_prompt_controls>span{align-self:center!important}
 /* This icon is an inline native action, not a themed menu button. Reserve its slot. */
 @layer c-alchemy-workshop-protection {
-#prw-panel.prw-custom-palette .variable-tree {
-  color:var(--prw-text)!important;
-  background:var(--prw-bg)!important;
-}
-#prw-panel.prw-custom-palette .variable-tree :is(summary,strong,span,label,code),
-#prw-panel.prw-custom-palette :is(.variable-tree,.variable-tools) small {
-  color:var(--prw-text)!important;
-  -webkit-text-fill-color:currentColor!important;
-  background:transparent!important;
-  text-shadow:none!important;
-}
-#prw-panel.prw-custom-palette :is(.variable-tree,.variable-tools) small { color:var(--prw-muted)!important; }
-#prw-panel.prw-custom-palette .variable-branch code { border:0!important; box-shadow:none!important; }
 :is(#completion_prompt_manager_list,#regex_container) button.prw-row-more{appearance:none!important;display:inline-flex!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;translate:none!important;rotate:none!important;scale:none!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;align-self:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:4px!important;background:transparent!important;color:inherit!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;line-height:1!important;font-size:14px!important;overflow:hidden!important;opacity:1!important;transition:none!important;animation:none!important}
 :is(#completion_prompt_manager_list,#regex_container) button.prw-row-more:hover{background:color-mix(in srgb,var(--SmartThemeBodyColor,currentColor) 10%,transparent)!important}
 :is(#completion_prompt_manager_list,#regex_container) button.prw-row-more:focus-visible{outline:1px solid var(--SmartThemeQuoteColor,currentColor)!important;outline-offset:-2px!important}
@@ -79,71 +64,6 @@ body>.prw-entry-drag-preview{z-index:2147483646;background:var(--SmartThemeBlurT
 .prw-native-drag-preview{max-width:min(300px,calc(100vw - 16px));padding:7px 12px;border:1px solid var(--SmartThemeBorderColor,var(--prw-border));border-radius:6px;background:var(--SmartThemeBlurTintColor,var(--prw-bg));color:var(--SmartThemeBodyColor,var(--prw-text));box-shadow:0 4px 16px var(--prw-shadow);font:13px/1.4 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prw-native-drop-line{height:3px;background:var(--SmartThemeQuoteColor,var(--prw-accent))!important;box-shadow:0 0 0 1px var(--SmartThemeBlurTintColor,var(--prw-bg))}
 
-/* Layered important rules outrank unlayered themes, including multi-ID exclusions. */
-@layer c-alchemy-workshop-protection {
-#prw-mount :is(#prw-panel,.prw-text-reader) :is(button,select,input,textarea){box-sizing:border-box!important;box-shadow:none!important;text-shadow:none!important;letter-spacing:normal!important;font-family:inherit!important;color:var(--prw-control-text,var(--prw-text))!important;border-color:var(--prw-control-border,var(--prw-border))!important;border-radius:7px!important;background:var(--prw-control-bg,var(--prw-surface))!important}
-#prw-mount :is(#prw-panel,.prw-text-reader) button{padding:var(--prw-button-padding,6px 10px)!important;margin:0!important;border-width:var(--prw-button-border-width,1px)!important;border-style:var(--prw-button-border-style,solid)!important;font-size:inherit!important;line-height:1.25!important}
-#prw-mount #prw-panel :is(.entry-library,.library-insert) button{flex-shrink:0!important;min-height:32px!important}
-}
-#prw-mount #prw-panel :is(.segmented,.entry-top,.list-toolbar) button{--prw-button-border-width:0px}
-#prw-mount #prw-panel .entry-top button{--prw-button-padding:2px 5px}
-#prw-mount #prw-panel :is(.list-toolbar,.group-chip) button{--prw-button-padding:4px 7px}
-#prw-mount #prw-panel .row-menu button{--prw-button-padding:5px 8px}
-#prw-mount #prw-panel .insert-actions button{--prw-button-padding:4px 14px;--prw-button-border-style:dashed}
-#prw-mount #prw-panel .detail-strip button{--prw-button-padding:3px 7px}
-#prw-mount #prw-panel :is(.entry-library,.library-insert) button{--prw-button-padding:7px 10px}
-#prw-mount .prw-text-reader button{--prw-button-padding:5px 10px}
-@media(max-width:760px){#prw-mount #prw-panel .header-actions button{--prw-button-padding:6px 8px}}
-@media(max-width:420px){#prw-mount #prw-panel .header-actions button{--prw-button-padding:6px}#prw-mount #prw-panel .mobile-history button{--prw-button-padding:3px 6px}}
-#prw-mount :is(#prw-panel,.prw-text-reader) button{--prw-control-bg:var(--prw-surface);--prw-control-text:var(--prw-text);--prw-control-border:var(--prw-border);min-width:0!important;line-height:1.25!important}
-#prw-mount :is(#prw-panel,.prw-text-reader) button:hover{--prw-control-bg:var(--prw-hover)}
-#prw-mount :is(#prw-panel,.prw-text-reader) button:is(.active,.primary){--prw-control-bg:var(--prw-active);--prw-control-border:var(--prw-accent)}
-#prw-mount #prw-panel :is(.segmented,.entry-top,.list-toolbar) button{--prw-control-bg:transparent;--prw-control-border:transparent}
-#prw-mount #prw-panel .segmented button.active{--prw-control-bg:var(--prw-active)}
-#prw-mount #prw-panel .enabled-toggle{--prw-control-text:var(--prw-accent)}
-#prw-mount #prw-panel button.exact{--prw-control-text:var(--prw-exact)}
-#prw-mount #prw-panel button.partial{--prw-control-text:var(--prw-partial)}
-#prw-mount #prw-panel button.similar{--prw-control-text:var(--prw-similar)}
-#prw-mount #prw-panel button.danger{--prw-control-text:var(--prw-danger)}
-#prw-mount #prw-panel select{appearance:auto!important;background-image:none!important;padding:6px 8px!important;margin:0!important;font-size:inherit!important;line-height:1.25!important;height:36px;max-width:100%;text-overflow:ellipsis}
-#prw-mount #prw-panel select option{color:var(--prw-text)!important;background:var(--prw-bg)!important}
-#prw-mount #prw-panel .prw-toolbar>select{min-width:5em}
-#prw-mount #prw-panel input:is([type=checkbox],[type=radio]){appearance:auto!important;accent-color:var(--prw-accent)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;margin:0!important;padding:0!important;transform:none!important;filter:none!important}
-#prw-mount #prw-panel input:is([type=checkbox],[type=radio])::after,#prw-mount #prw-panel input:is([type=checkbox],[type=radio])::before{content:none!important;display:none!important}
-#prw-mount #prw-panel .prw-window{border-radius:16px!important}
-#prw-mount #prw-panel .entry{border-radius:10px!important}
-#prw-mount #prw-panel :is(.segmented,.edit-dialog,.group-dialog,.confirm-dialog,.appearance-dialog){border-radius:8px!important}
-#prw-mount #prw-panel :is(.entry p,.entry-meta,.brand small){color:var(--prw-muted)!important}
-#prw-mount #prw-panel .entry-top strong{color:var(--prw-text)!important}
-#prw-mount .prw-text-reader pre{color:var(--prw-text)!important;background:transparent!important;border:0!important;text-shadow:none!important;box-shadow:none!important;transform:none!important}
-#prw-mount .prw-text-reader pre::before,#prw-mount .prw-text-reader pre::after{content:none!important;display:none!important}
-@media(max-width:760px){#prw-mount #prw-panel.prw-overlay{padding:0!important}#prw-mount #prw-panel .prw-window{border-radius:0!important}#prw-mount #prw-panel select{font-size:12px!important}}
-
-/* Keep global nav/dialog styles out of the workshop, including the top-layer mobile opener. */
-#prw-mount #prw-panel{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;margin:0!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
-#prw-mount #prw-panel:not([open]){display:none!important}
-#prw-mount #prw-panel::backdrop{background:transparent}
-#prw-mount #prw-panel .library-shade{background:var(--prw-shade)!important}
-#prw-mount #prw-panel :is(.entry-library,.library-insert){background:var(--prw-surface)!important;color:var(--prw-text)!important;border-color:var(--prw-border)!important;box-shadow:0 20px 70px var(--prw-shadow)!important}
-#prw-mount #prw-panel :is(.library-card,.library-confirm){background:var(--prw-bg)!important;color:var(--prw-text)!important;border-color:var(--prw-border)!important}
-#prw-mount #prw-panel .picker-entry{background:var(--prw-bg)!important;color:var(--prw-text)!important;border-color:var(--prw-border)!important}
-#prw-mount #prw-panel .picker-entry.active{background:var(--prw-active)!important;border-color:var(--prw-accent)!important}
-#prw-mount #prw-panel :is(.entry-library,.library-insert) nav{position:static!important;transform:none!important;background:transparent!important;color:var(--prw-text)!important;border:0!important;box-shadow:none!important}
-#prw-mount #prw-panel *{text-shadow:none!important}
-#prw-mount #prw-panel :is(button,input,select,textarea){font-size:inherit!important;font-weight:400!important;filter:none!important;transform:none!important;animation:none!important;text-decoration:none!important}
-#prw-mount #prw-panel :is(button,input,select,textarea)::before,#prw-mount #prw-panel :is(button,input,select,textarea)::after{content:none!important;display:none!important}
-#prw-mount #prw-panel button:not(:disabled){opacity:1!important}
-#prw-mount #prw-panel :is(.prw-window,header,nav,main,section,article,div,p,label,small,strong,span):not(.prw-brand-name):not(.fa-solid):not(.fa-fw){font-family:inherit!important;filter:none!important;text-decoration:none!important}
-#prw-mount #prw-panel :is(.prw-toolbar,.mobile-pages,.prw-header,.prw-footer,.resource-bar,.search-bar,.list-toolbar),#prw-mount .prw-text-reader :is(header,nav){background:var(--prw-bg)!important;color:var(--prw-text)!important;border-color:var(--prw-border)!important;box-shadow:none!important;text-shadow:none!important}
-#prw-mount #prw-panel :is(.appearance-dialog,.edit-dialog,.group-dialog,.confirm-dialog)>header{background:transparent!important;color:var(--prw-text)!important;border-color:var(--prw-border)!important;box-shadow:none!important}
-#prw-mount #prw-panel .browse-group{display:flex;align-items:center;width:auto;margin:9px 3px 2px;padding:3px;border:0;border-bottom:1px solid var(--prw-border);background:var(--prw-inset);border-radius:6px!important;min-width:0}
-#prw-mount #prw-panel .browse-group-name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#prw-mount #prw-panel .browse-group>button{--prw-control-bg:transparent;--prw-control-border:transparent}
-#prw-mount #prw-panel .save-review{overflow:auto;min-height:0;max-height:55dvh;overscroll-behavior:contain;display:grid;gap:12px;font-size:12px}
-#prw-mount #prw-panel .save-review strong{overflow-wrap:anywhere;color:var(--prw-text)}
-#prw-mount #prw-panel .save-review small{font-weight:normal;color:var(--prw-muted)}
-#prw-mount #prw-panel .save-review ul{margin:5px 0 0;padding-left:20px;display:grid;gap:5px}
-#prw-mount #prw-panel .save-review li{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--prw-text)}
 .prw-preset-lock{display:inline-flex!important;align-items:center;justify-content:center;width:26px!important;height:26px!important;min-width:26px!important;padding:0!important;margin:0 0 0 5px!important;border:0!important;background:transparent!important;color:inherit!important;cursor:pointer;flex:none}
 .prw-preset-lock[aria-pressed=true]{color:var(--SmartThemeQuoteColor,var(--prw-accent))!important}
 .prw-preset-locked :is(.drag-handle,.completion_prompt_manager_prompt_draggable){cursor:not-allowed!important}

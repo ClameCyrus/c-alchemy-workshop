@@ -53,10 +53,9 @@ export function writePreferences(value: PreferencesState) {
   catch (error) { console.warn('[Cの炼金工坊] 无法保存界面偏好', error); }
 }
 export function applyAppearance(value: PreferencesState['appearance']) {
-  const surface = document.getElementById('prw-mount');
+  const surface = document.getElementById('prw-host')?.shadowRoot?.getElementById('prw-mount');
   for (const [field, token] of Object.entries({ background: 'bg', text: 'text', muted: 'muted', accent: 'accent', border: 'border' })) {
     const key = `--prw-${token}`;
-    document.documentElement.style.removeProperty(key);
     if (value.mode === 'custom') surface?.style.setProperty(key, value[field as keyof typeof value]);
     else surface?.style.removeProperty(key);
   }

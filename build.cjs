@@ -29,7 +29,7 @@ webpack(
             compilerOptions: { noEmit: false },
           },
         },
-        { test: /\.css$/, use: [require.resolve('vue-style-loader'), require.resolve('css-loader')] },
+        { test: /\.css$/, use: [require.resolve('./scripts/workshop-style-loader.cjs'), require.resolve('css-loader')] },
       ],
     },
     plugins: [

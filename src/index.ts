@@ -1,4 +1,5 @@
 import { createApp, markRaw } from 'vue';
+import { workshopMount } from './workshop-surface';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import { NativeHost } from './native';
@@ -18,11 +19,11 @@ function init() {
   window.__PRW__?.destroy();
   const host = markRaw<Host>(window.__PRW_HOST__ || new NativeHost());
   const mount = document.createElement('div');
-  mount.id = 'prw-mount';
+  mount.id = 'prw-host';
   document.body.append(mount);
   const pinia = createPinia();
   const app = createApp(App, { host }).use(pinia);
-  const vm = app.mount(mount) as unknown as { open: (request: OpenRequest) => void };
+  const vm = app.mount(workshopMount(mount, 'prw-mount')) as unknown as { open: (request: OpenRequest) => void };
   const open = (request: OpenRequest = {}) => vm.open(request);
   const stopRuntime = host.demo ? () => {} : installGroupRuntime();
   const stopLock = installPresetLock();

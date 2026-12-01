@@ -22,7 +22,8 @@ export function installEntryDrag(root: () => HTMLElement | undefined, callbacks:
     preview?.remove(); preview = undefined; callbacks.end();
   }
   function hit() {
-    const element = document.elementFromPoint(x, y) as HTMLElement | null;
+    const tree = root()?.getRootNode();
+    const element = (tree instanceof ShadowRoot ? tree : document).elementFromPoint(x, y) as HTMLElement | null;
     return element && root()?.contains(element) ? element : null;
   }
   function update() {
@@ -50,8 +51,11 @@ export function installEntryDrag(root: () => HTMLElement | undefined, callbacks:
   document.addEventListener('pointerdown', e => {
     if (e.button !== 0 || !e.isPrimary) return;
     suppressUntil = 0;
-    const el = e.target as HTMLElement, row = el.closest<HTMLElement>(options.selector || '.entry.can-drag');
-    if (!row || !root()?.contains(row) || (options.handle ? !el.closest(options.handle) : !!el.closest('button,input,label,select,textarea,summary,details,a'))) return;
+    const container = root();
+    const el = e.composedPath().find(node => node instanceof Element && container?.contains(node));
+    if (!(el instanceof Element)) return;
+    const row = el.closest<HTMLElement>(options.selector || '.entry.can-drag');
+    if (!row || !container?.contains(row) || (options.handle ? !el.closest(options.handle) : !!el.closest('button,input,label,select,textarea,summary,details,a'))) return;
     cancel();
     press = { row, pointer: e.pointerId, x: e.clientX, y: e.clientY }; x = e.clientX; y = e.clientY;
     timer = setTimeout(() => {
@@ -85,7 +89,8 @@ export function installEntryDrag(root: () => HTMLElement | undefined, callbacks:
     if (press && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancel(); }
   }, { signal, capture: true });
   document.addEventListener('click', e => {
-    if (root()?.contains(e.target as Node) && performance.now() < suppressUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+    const container = root();
+    if (container && performance.now() < suppressUntil && e.composedPath().includes(container)) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, { signal, capture: true });
   document.addEventListener('contextmenu', e => { if (press) e.preventDefault(); }, { signal, capture: true });
   window.addEventListener('blur', cancel, { signal });

@@ -1,4 +1,5 @@
 import { createApp, markRaw } from 'vue';
+import { workshopMount } from './workshop-surface';
 import QuickActions from './QuickActions.vue';
 import type { QuickSource } from './quick-operations';
 import type { Host, Resource } from './types';
@@ -17,7 +18,7 @@ interface QuickController {
 export function createQuickUI(host: Host, guard: (ref: Resource) => void, changed: (refs: Resource[]) => void) {
   const root = document.createElement('div'); root.id = 'prw-quick-root'; document.body.append(root);
   const app = createApp(QuickActions, { host: markRaw(host), guard, changed });
-  const vm = app.mount(root) as unknown as QuickController;
+  const vm = app.mount(workshopMount(root)) as unknown as QuickController;
   const place = (trigger: HTMLElement) => { nativeSurface(trigger).append(root); };
   return {
     transfer(sources: QuickSource[], action: 'copy' | 'move', choose: boolean, trigger: HTMLElement) {

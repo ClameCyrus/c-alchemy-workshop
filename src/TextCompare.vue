@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { focusedElement } from './workshop-surface';
 import type { Entry, Side } from './types';
 import { settingDifferences } from './entry-settings';
 const props = defineProps<{ left?: Entry; right?: Entry; names: Record<Side, string>; initialPage: Side }>();
@@ -14,7 +15,7 @@ const columns = computed(() => Object.fromEntries(sides.value.map(side => [side,
 let timer: ReturnType<typeof setTimeout> | undefined;
 let previous: HTMLElement | null = null;
 onMounted(async () => {
-  previous = document.activeElement as HTMLElement;
+  previous = focusedElement();
   if (!props[page.value]) page.value = sides.value[0];
   await nextTick(); dialog.value?.showModal();
   timer = setTimeout(() => {

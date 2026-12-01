@@ -26,8 +26,10 @@
 !/dist/style.css
 /scripts/*
 !/scripts/check-dist.cjs
+!/scripts/workshop-style-loader.cjs
 /static/*
 !/static/style.css
+!/static/workshop.css
 /src/*
 !/src/*.ts
 !/src/*.vue

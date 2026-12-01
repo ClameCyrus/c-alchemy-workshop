@@ -139,7 +139,7 @@ function openEntryLibrary(doc?: WorkDocument, ids?: string[], body = false) {
     libraryTarget.value = doc?.ref.key || docs.value[activePage.value]?.ref.key || keys.value.left;
     libraryBody.value = body;
     if (body && edit.value) {
-      const area = document.querySelector<HTMLTextAreaElement>('#prw-entry-content');
+      const area = editorArea.value;
       libraryCaret = { id: edit.value.value.id, docKey: edit.value.docKey, content: edit.value.value.content,
         ...textSelection(edit.value.value.content, area ?? undefined) };
     }
@@ -149,7 +149,7 @@ function openEntryLibrary(doc?: WorkDocument, ids?: string[], body = false) {
 function collectEdit() {
   if (!edit.value || !editDocument.value) return;
   const doc = clone(editDocument.value), entry = clone(edit.value.value);
-  const area = document.querySelector<HTMLTextAreaElement>('#prw-entry-content');
+  const area = editorArea.value;
   const { start, end } = textSelection(entry.content, area ?? undefined);
   if (end > start) entry.content = entry.content.slice(start, end);
   doc.entries = [entry]; doc.unused = [];
@@ -466,7 +466,7 @@ async function reload(doc: WorkDocument) {
   }
 }
 function restoreScroll(side: Side) {
-  const el = document.querySelector<HTMLElement>(`#prw-panel [data-list="${side}"]`);
+  const el = panel.value?.querySelector<HTMLElement>(`[data-list="${side}"]`);
   if (el) el.scrollTop = savedScroll[keys.value[side]] || 0;
 }
 function page(side: Side) {
@@ -884,10 +884,10 @@ onBeforeUnmount(() => {
 <template>
   <dialog v-if="opened" ref="panel" id="prw-panel" class="prw-overlay" :class="{ 'prw-custom-palette': state.preferences.appearance.mode === 'custom' }"
     aria-label="Cの炼金工坊" @click.self="close" @cancel.prevent="close" @keydown.esc.stop.prevent="keydown">
-      <section class="prw-window" :class="{ 'tools-expanded': toolsExpanded }" :inert="busy">
+      <section class="prw-window" :inert="busy">
       <header class="prw-header">
         <div class="brand">
-          <i class="brand-icon fa-solid fa-flask" aria-hidden="true"></i><strong class="prw-brand-name">Cの炼金工坊</strong><small>{{ VERSION }}</small
+          <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M8 2h8v2h-1v5l6 10a2 2 0 0 1-1.7 3H4.7A2 2 0 0 1 3 19l6-10V4H8zm3 2v5.6L8.3 14h7.4L13 9.6V4z" /></svg><strong class="prw-brand-name">Cの炼金工坊</strong><small>{{ VERSION }}</small
           ><small v-if="host.demo" class="demo-badge">演示</small>
         </div>
         <div class="header-actions">
@@ -922,21 +922,23 @@ onBeforeUnmount(() => {
           <input v-model="view.markDifferences" type="checkbox" />标记差异
         </label>
         <button :class="{ active: toolsExpanded }" :aria-expanded="toolsExpanded" @click="toolsExpanded = !toolsExpanded">工具</button>
-        <button class="extra-tool" @click="openEntryLibrary()">条目库</button>
-        <select v-model="filter" class="extra-tool entry-filter" aria-label="筛选">
-          <option value="all">全部</option>
-          <option v-if="dual" value="exact">相同</option>
-          <option v-if="dual" value="different">有差异</option>
-          <template v-if="overviewEnabled">
-            <option v-for="(label, value) in differenceFilters" :key="value" :value="value">{{ label }}</option>
-          </template>
-          <option v-if="dual" value="only-left">仅 {{ sideNames.left }}</option>
-          <option v-if="dual" value="only-right">仅 {{ sideNames.right }}</option>
-          <option value="disabled">已关闭</option>
-        </select>
-        <label v-if="kind === 'preset'" class="compact-check extra-tool"
-          ><input v-model="includeUnused" type="checkbox" />未加入列表</label
-        >
+        <template v-if="toolsExpanded">
+          <button @click="openEntryLibrary()">条目库</button>
+          <select v-model="filter" class="entry-filter" aria-label="筛选">
+            <option value="all">全部</option>
+            <option v-if="dual" value="exact">相同</option>
+            <option v-if="dual" value="different">有差异</option>
+            <template v-if="overviewEnabled">
+              <option v-for="(label, value) in differenceFilters" :key="value" :value="value">{{ label }}</option>
+            </template>
+            <option v-if="dual" value="only-left">仅 {{ sideNames.left }}</option>
+            <option v-if="dual" value="only-right">仅 {{ sideNames.right }}</option>
+            <option value="disabled">已关闭</option>
+          </select>
+          <label v-if="kind === 'preset'" class="compact-check">
+            <input v-model="includeUnused" type="checkbox" />未加入列表
+          </label>
+        </template>
       </nav>
       <div v-if="error" class="error-banner" role="alert">
         <span>{{ error }}</span
@@ -1005,7 +1007,7 @@ onBeforeUnmount(() => {
                 <option v-for="r in resources" :key="r.key" :value="r.key">{{ r.label }}</option>
               </select>
             </div>
-            <div v-if="docs[side]" class="resource-actions extra-tool">
+            <div v-if="toolsExpanded && docs[side]" class="resource-actions">
               <button @click="reload(docs[side])">重新载入</button>
               <button v-if="grouping" @click="openGroups(docs[side])">分组方案</button>
               <button @click="download(docs[side])">导出备份</button>
@@ -1472,6 +1474,7 @@ onBeforeUnmount(() => {
   </dialog>
 </template>
 
+<style src="../static/workshop.css"></style>
 <style scoped>
 #prw-panel.prw-overlay {
   position: fixed;
@@ -1483,11 +1486,9 @@ onBeforeUnmount(() => {
   justify-content: center;
   padding: 20px;
   color: var(--prw-text);
-  font:
-    14px/1.45 system-ui,
-    -apple-system,
-    'Microsoft YaHei',
-    sans-serif;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
   color-scheme: normal;
   box-sizing: border-box;
   overflow: hidden;
@@ -2440,7 +2441,6 @@ onBeforeUnmount(() => {
 .settings-fields .compact-check { white-space: normal; }
 .appearance-mode { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .appearance-mode select { width:auto; }
-#prw-panel .prw-window:not(.tools-expanded) .extra-tool { display:none; }
 #prw-panel .move-status { font-weight:700; color:var(--prw-accent); }
 #prw-panel .preset-tokens { white-space:nowrap; font-variant-numeric:tabular-nums; }
 #prw-panel .entry-top .row-edit { min-width:29px; min-height:29px; flex-shrink:0; }

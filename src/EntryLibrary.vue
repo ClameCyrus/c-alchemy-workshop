@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { focusedElement } from './workshop-surface';
 import { clone, entryFrom, rawEntry, stable, uid } from './core';
 import { customLibraryItem, moveLibraryItems, readLibrary, splitLibraryItem, worldbookLibraryItem, type LibraryItem, type EntryLibraryData } from './library';
 import LibraryInsert from './LibraryInsert.vue';
@@ -16,7 +17,7 @@ const category = ref<{ mode: 'add' | 'rename' | 'move'; old: string; name: strin
 const books = ref<string[]>([]), bookQuery = ref(''), worldName = ref(''), world = ref<Raw | null>(null), worldIds = ref<string[]>([]), worldQuery = ref(''), worldOpen = ref(false), worldBusy = ref(false);
 const root = ref<HTMLElement>(), file = ref<HTMLInputElement>();
 const toolsExpanded = ref(false);
-const previousFocus = document.activeElement as HTMLElement | null;
+const previousFocus = focusedElement();
 let request = 0, stopped = false;
 const folders = computed(() => data.value.folders);
 const list = computed(() => data.value.items.filter(i => (!folder.value || (folder.value === '__none' ? !i.folder : i.folder === folder.value)) &&
@@ -142,9 +143,10 @@ function trap(event: KeyboardEvent) {
   if (event.key !== 'Tab') return;
   const focusable = [...root.value!.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(e => e.getClientRects().length);
   const first = focusable[0], last = focusable.at(-1);
-  if (!root.value!.contains(document.activeElement)) { event.preventDefault(); first?.focus(); }
-  else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  const active = focusedElement();
+  if (!root.value!.contains(active)) { event.preventDefault(); first?.focus(); }
+  else if (event.shiftKey && active === first) { event.preventDefault(); last?.focus(); }
+  else if (!event.shiftKey && active === last) { event.preventDefault(); first?.focus(); }
 }
 const unload = (event: BeforeUnloadEvent) => { if (changed.value || saving.value) { event.preventDefault(); event.returnValue = ''; } };
 onMounted(async () => { window.addEventListener('beforeunload', unload); await load(); await nextTick(); root.value?.querySelector<HTMLElement>('button')?.focus(); });

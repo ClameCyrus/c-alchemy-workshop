@@ -25,8 +25,8 @@ async function keydown(event: KeyboardEvent) {
   await nextTick(); menu.value?.querySelector(`[data-option="${active.value}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 function scrolled(event: Event) { if (!(event.target instanceof Node) || !menu.value?.contains(event.target)) hide(); }
-onMounted(() => { window.addEventListener('scroll', scrolled, true); window.addEventListener('resize', hide); });
-onBeforeUnmount(() => { hide(); window.removeEventListener('scroll', scrolled, true); window.removeEventListener('resize', hide); });
+onMounted(() => { root.value?.getRootNode().addEventListener('scroll', scrolled, true); window.addEventListener('resize', hide); });
+onBeforeUnmount(() => { hide(); root.value?.getRootNode().removeEventListener('scroll', scrolled, true); window.removeEventListener('resize', hide); });
 </script>
 <template>
   <div ref="root" class="library-category-picker" @keydown="keydown">
