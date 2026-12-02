@@ -137,8 +137,8 @@ function connect(select: HTMLSelectElement, title: string, sources: () => Worldb
       ? (option.selected ? selected.filter(value => value !== option.value) : [...selected, option.value])
       : [option.value];
     for (const choice of select.options) choice.selected = values.includes(choice.value);
-    if (jq) jq(select).trigger('change');
-    else select.dispatchEvent(new Event('change', { bubbles: true }));
+    // SillyTavern uses both native and jQuery change handlers for these selects.
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     if (!select.multiple) close(true);
   }
   function render(focusValue?: string) {
@@ -244,23 +244,25 @@ function connect(select: HTMLSelectElement, title: string, sources: () => Worldb
   };
 }
 
-function watchBindingDialogs(sources: () => WorldbookSources) {
-  const bindings = [
+function watchWorldbookDialogs(sources: () => WorldbookSources) {
+  const pickers = [
     { selector: 'select.character_world_info_selector', multiple: false, title: '选择主要世界书' },
     { selector: 'select.character_extra_world_info_selector', multiple: true, title: '选择附加世界书' },
     { selector: 'select.chat_world_info_selector', multiple: false, title: '选择聊天世界书' },
+    { selector: 'select.persona_world_info_selector', multiple: false, title: '选择人设世界书' },
+    { selector: 'select#move_entry_target_select', multiple: false, title: '选择目标世界书' },
   ];
   const dialogs = new Map<HTMLDialogElement, (() => void)[]>();
   function attach(dialog: HTMLDialogElement) {
     if (dialogs.has(dialog)) return;
     const cleanups = [];
-    for (const { selector, multiple, title } of bindings) {
+    for (const { selector, multiple, title } of pickers) {
       const select = dialog.querySelector<HTMLSelectElement>(selector);
       if (select?.multiple === multiple) cleanups.push(connect(select, title, sources));
     }
     if (cleanups.length) dialogs.set(dialog, cleanups);
   }
-  // SillyTavern mounts a populated dialog directly under body for each binding session.
+  // SillyTavern mounts each populated worldbook dialog directly under body.
   const observer = new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.removedNodes) {
@@ -300,7 +302,7 @@ export function installWorldbookPicker(host: Host) {
     generation++;
     if (!readPreferences().worldbookPicker) return;
     const sources = () => active;
-    stop.push(watchBindingDialogs(sources));
+    stop.push(watchWorldbookDialogs(sources));
     const global = document.querySelector<HTMLSelectElement>('#world_info');
     const editor = document.querySelector<HTMLSelectElement>('#world_editor_select');
     updateSources();
