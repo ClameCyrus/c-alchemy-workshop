@@ -64,7 +64,7 @@ export function compareLists(left: Entry[], right: Entry[]) {
     for (const entry of remaining[side]) {
       const change: Change = names.has(byName(entry)) || bodies.has(byBody(entry))
         ? { type: 'ambiguous', label: differenceFilters.ambiguous }
-        : side === 'left' ? { type: 'only-left', label: '仅来源' } : { type: 'only-right', label: '仅目标' };
+        : { type: side === 'left' ? 'only-left' : 'only-right', label: '仅此预设' };
       rows[side].set(entry.id, { changes: [change] });
     }
   }
