@@ -57,12 +57,15 @@ const StateSchema = z.object({
 export function orderOf(raw: Raw): Raw[] {
   return raw.prompt_order?.find((o: Raw) => o.character_id === 100001)?.order || [];
 }
+export function regexContent(raw: Raw): string {
+  return `${raw.findRegex || ''}\n→\n${raw.replaceString || ''}`;
+}
 export function entryFrom(raw: Raw, kind: Resource['kind'], enabled?: boolean): Entry {
   return kind === 'regex'
     ? {
         id: String(raw.id),
         name: String(raw.scriptName || '未命名正则'),
-        content: `${raw.findRegex || ''}\n→\n${raw.replaceString || ''}`,
+        content: regexContent(raw),
         enabled: !raw.disabled,
         role: 'regex',
         raw: clone(raw),
