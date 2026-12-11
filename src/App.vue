@@ -31,6 +31,7 @@ import EntryLibrary from './EntryLibrary.vue';
 import VariableTree from './VariableTree.vue';
 import VariableTools from './VariableTools.vue';
 import PresetTokens from './PresetTokens.vue';
+import SearchReplace from './SearchReplace.vue';
 import { indexVariables, textareaOffset, textSelection } from './variables';
 import { collectLibraryItem, type LibraryItem } from './library';
 import type { ChangeSummary } from './change-summary';
@@ -58,6 +59,7 @@ const grouping = computed(() => kind.value === 'regex' ? state.preferences.regex
 const view = computed(() => state.preferences.views[kind.value]);
 const opened = ref(false), appearanceDialog = ref(false), threshold = ref(0.5);
 const toolsExpanded = ref(false);
+const searchReplaceKey = ref('');
 const settingsExpanded = ref({ features: false, native: false, appearance: false });
 const variableKey = ref('');
 const variableDocument = computed(() => state.documents[variableKey.value]);
@@ -440,7 +442,7 @@ async function open(request: OpenRequest = {}) {
 }
 defineExpose({ open });
 function close() {
-  if (edit.value || confirmBox.value || groupDialog.value || appearanceDialog.value || libraryOpen.value || variableKey.value || busy.value) return;
+  if (edit.value || confirmBox.value || groupDialog.value || appearanceDialog.value || libraryOpen.value || variableKey.value || searchReplaceKey.value || busy.value) return;
   opened.value = false;
   state.clearSelection(); explicitSources.value = []; transferSource.value = '';
   readerOpen.value = false;
@@ -807,6 +809,7 @@ function editPicked(side: Side) {
   if (entry && doc) { closeReader(); edit.value = { docKey: doc.ref.key, value: clone(entry) }; }
 }
 watch(() => [kind.value, keys.value.left, keys.value.right], () => {
+  searchReplaceKey.value = '';
   clearComparison(); finishDrag(); notice.value = ''; menu.value = null; rangeStart.value = null;
 }, { flush: 'sync' });
 watch(pickedEntries, entries => { if (readerOpen.value && (!entries.left || (dual.value && !entries.right))) readerOpen.value = false; });
@@ -1011,6 +1014,7 @@ onBeforeUnmount(() => {
               <button @click="reload(docs[side])">重新载入</button>
               <button v-if="grouping" @click="openGroups(docs[side])">分组方案</button>
               <button @click="download(docs[side])">导出备份</button>
+              <button :disabled="busy" @click="searchReplaceKey = docs[side].ref.key">搜索与替换</button>
             </div>
           </div>
           <template v-if="docs[side]">
@@ -1259,6 +1263,7 @@ onBeforeUnmount(() => {
           <button :disabled="!state.future.length || busy" aria-label="重做" title="重做" @click="state.redo">↷</button>
         </div>
       </footer>
+      <SearchReplace v-if="state.documents[searchReplaceKey]" :doc="state.documents[searchReplaceKey]" @close="searchReplaceKey = ''" />
       <div v-if="variableDocument" class="dialog-shade variable-shade" @click.self="variableKey = ''">
         <VariableTree v-model:show-empty-sets="state.preferences.showEmptySets" :doc="variableDocument" :grouping="state.preferences.presetGrouping" @close="variableKey = ''"
           @edit="(entry, location) => openEditor(variableDocument!, entry, location)" />
